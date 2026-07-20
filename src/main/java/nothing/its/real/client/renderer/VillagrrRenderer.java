@@ -1,3 +1,15 @@
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  com.mojang.blaze3d.vertex.PoseStack
+ *  net.minecraft.client.model.EntityModel
+ *  net.minecraft.client.model.VillagerModel
+ *  net.minecraft.client.model.geom.ModelLayers
+ *  net.minecraft.client.renderer.entity.EntityRendererProvider$Context
+ *  net.minecraft.client.renderer.entity.MobRenderer
+ *  net.minecraft.resources.ResourceLocation
+ */
 package nothing.its.real.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -12,15 +24,15 @@ import nothing.its.real.entity.VillagrrEntity;
 public class VillagrrRenderer
 extends MobRenderer<VillagrrEntity, VillagerModel<VillagrrEntity>> {
     public VillagrrRenderer(EntityRendererProvider.Context context) {
-        super(context, new VillagerModel(context.bakeLayer(ModelLayers.VILLAGER)), 0.5f);
+        super(context, (EntityModel)new VillagerModel(context.m_174023_(ModelLayers.f_171210_)), 0.5f);
     }
 
     protected void scale(VillagrrEntity entity, PoseStack poseStack, float f) {
-        poseStack.scale(0.9375f, 0.9375f, 0.9375f);
+        poseStack.m_85841_(0.9375f, 0.9375f, 0.9375f);
     }
 
     public ResourceLocation getTextureLocation(VillagrrEntity entity) {
-        return ResourceLocation.parse("ashes1ashes:textures/entities/gltf_embedded_0.png");
+        return new ResourceLocation("ashes1ashes:textures/entities/gltf_embedded_0.png");
     }
 }
 

@@ -1,3 +1,14 @@
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  net.minecraft.client.model.CowModel
+ *  net.minecraft.client.model.EntityModel
+ *  net.minecraft.client.model.geom.ModelLayers
+ *  net.minecraft.client.renderer.entity.EntityRendererProvider$Context
+ *  net.minecraft.client.renderer.entity.MobRenderer
+ *  net.minecraft.resources.ResourceLocation
+ */
 package nothing.its.real.client.renderer;
 
 import net.minecraft.client.model.CowModel;
@@ -11,11 +22,11 @@ import nothing.its.real.entity.CowEntity;
 public class CowRenderer
 extends MobRenderer<CowEntity, CowModel<CowEntity>> {
     public CowRenderer(EntityRendererProvider.Context context) {
-        super(context, new CowModel(context.bakeLayer(ModelLayers.COW)), 0.5f);
+        super(context, (EntityModel)new CowModel(context.m_174023_(ModelLayers.f_171284_)), 0.5f);
     }
 
     public ResourceLocation getTextureLocation(CowEntity entity) {
-        return ResourceLocation.parse("ashes1ashes:textures/entities/cow12.png");
+        return new ResourceLocation("ashes1ashes:textures/entities/cow12.png");
     }
 }
 

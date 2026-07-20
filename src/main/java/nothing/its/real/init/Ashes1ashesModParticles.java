@@ -1,19 +1,28 @@
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  net.minecraft.core.particles.ParticleType
+ *  net.minecraftforge.api.distmarker.Dist
+ *  net.minecraftforge.client.event.RegisterParticleProvidersEvent
+ *  net.minecraftforge.eventbus.api.SubscribeEvent
+ *  net.minecraftforge.fml.common.Mod$EventBusSubscriber
+ *  net.minecraftforge.fml.common.Mod$EventBusSubscriber$Bus
+ */
 package nothing.its.real.init;
 
-import nothing.its.real.Ashes1ashesMod;
-
 import net.minecraft.core.particles.ParticleType;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 import nothing.its.real.client.particle.PuntoBlancoParticle;
 import nothing.its.real.client.particle.PuntoDosParticle;
 import nothing.its.real.client.particle.PuntoNegroParticle;
 import nothing.its.real.client.particle.PuntoParticle;
 import nothing.its.real.init.Ashes1ashesModParticleTypes;
 
-@EventBusSubscriber(modid = Ashes1ashesMod.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(bus=Mod.EventBusSubscriber.Bus.MOD, value={Dist.CLIENT})
 public class Ashes1ashesModParticles {
     @SubscribeEvent
     public static void registerParticles(RegisterParticleProvidersEvent event) {

@@ -1,22 +1,32 @@
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  javax.annotation.Nullable
+ *  net.minecraft.world.entity.Entity
+ *  net.minecraft.world.entity.player.Player
+ *  net.minecraftforge.event.entity.living.LivingAttackEvent
+ *  net.minecraftforge.eventbus.api.Event
+ *  net.minecraftforge.eventbus.api.SubscribeEvent
+ *  net.minecraftforge.fml.common.Mod$EventBusSubscriber
+ */
 package nothing.its.real.procedures;
-
-import nothing.its.real.Ashes1ashesMod;
 
 import javax.annotation.Nullable;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
-import net.neoforged.bus.api.Event;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
+import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 import nothing.its.real.entity.JarHostileEntity;
 
-@EventBusSubscriber(modid = Ashes1ashesMod.MODID)
+@Mod.EventBusSubscriber
 public class JarAtacaJugadorProcedure {
     @SubscribeEvent
-    public static void onEntityAttacked(LivingIncomingDamageEvent event) {
+    public static void onEntityAttacked(LivingAttackEvent event) {
         if (event != null && event.getEntity() != null) {
-            JarAtacaJugadorProcedure.execute((Event)event, (Entity)event.getEntity(), event.getSource().getEntity());
+            JarAtacaJugadorProcedure.execute((Event)event, (Entity)event.getEntity(), event.getSource().m_7639_());
         }
     }
 
@@ -28,8 +38,8 @@ public class JarAtacaJugadorProcedure {
         if (entity == null || sourceentity == null) {
             return;
         }
-        if (sourceentity instanceof JarHostileEntity && entity instanceof Player && !sourceentity.level().isClientSide()) {
-            sourceentity.discard();
+        if (sourceentity instanceof JarHostileEntity && entity instanceof Player && !sourceentity.m_9236_().m_5776_()) {
+            sourceentity.m_146870_();
         }
     }
 }

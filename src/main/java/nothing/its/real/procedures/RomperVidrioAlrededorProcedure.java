@@ -1,8 +1,28 @@
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  javax.annotation.Nullable
+ *  net.minecraft.core.BlockPos
+ *  net.minecraft.resources.ResourceLocation
+ *  net.minecraft.sounds.SoundEvent
+ *  net.minecraft.sounds.SoundSource
+ *  net.minecraft.tags.BlockTags
+ *  net.minecraft.util.Mth
+ *  net.minecraft.util.RandomSource
+ *  net.minecraft.world.level.Level
+ *  net.minecraft.world.level.LevelAccessor
+ *  net.minecraft.world.level.block.Blocks
+ *  net.minecraft.world.level.block.state.BlockState
+ *  net.minecraft.world.level.block.state.properties.Property
+ *  net.minecraftforge.event.TickEvent$Phase
+ *  net.minecraftforge.event.TickEvent$PlayerTickEvent
+ *  net.minecraftforge.eventbus.api.Event
+ *  net.minecraftforge.eventbus.api.SubscribeEvent
+ *  net.minecraftforge.fml.common.Mod$EventBusSubscriber
+ *  net.minecraftforge.registries.ForgeRegistries
+ */
 package nothing.its.real.procedures;
-
-import net.minecraft.core.registries.BuiltInRegistries;
-
-import nothing.its.real.Ashes1ashesMod;
 
 import java.util.Map;
 import javax.annotation.Nullable;
@@ -18,23 +38,21 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
-import net.neoforged.bus.api.Event;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.registries.ForgeRegistries;
 import nothing.its.real.configuration.ConfiguracionConfiguration;
 import nothing.its.real.network.Ashes1ashesModVariables;
 
-@EventBusSubscriber(modid = Ashes1ashesMod.MODID)
+@Mod.EventBusSubscriber
 public class RomperVidrioAlrededorProcedure {
     @SubscribeEvent
-    public static void onPlayerTick(PlayerTickEvent.Post event) {
-        if (!OverworldTickGuard.isOverworldServerPlayerTick(event)) {
-            return;
+    public static void onPlayerTick(TickEvent.PlayerTickEvent event) {
+        if (event.phase == TickEvent.Phase.END) {
+            RomperVidrioAlrededorProcedure.execute((Event)event, (LevelAccessor)event.player.m_9236_(), event.player.m_20185_(), event.player.m_20186_(), event.player.m_20189_());
         }
-        RomperVidrioAlrededorProcedure.execute((Event)event, (LevelAccessor)event.getEntity().level(), event.getEntity().getX(), event.getEntity().getY(), event.getEntity().getZ());
     }
 
     public static void execute(LevelAccessor world, double x, double y, double z) {
@@ -46,27 +64,27 @@ public class RomperVidrioAlrededorProcedure {
         double sx = 0.0;
         double sy = 0.0;
         double sz = 0.0;
-        if (((Boolean)ConfiguracionConfiguration.GLASSBREAK2.get()).booleanValue() && Ashes1ashesModVariables.MapVariables.get((LevelAccessor)world).tiempoRompeVidrios == 0.0 && Mth.nextInt((RandomSource)RandomSource.create(), (int)1, (int)((int)((Double)ConfiguracionConfiguration.JUGADORROMPEVIDRIOS.get()).doubleValue())) == 1) {
-            sx = Mth.nextDouble((RandomSource)RandomSource.create(), (double)-1.0, (double)((Double)ConfiguracionConfiguration.BLOQUESDISTANCIA.get()));
+        if (((Boolean)ConfiguracionConfiguration.GLASSBREAK2.get()).booleanValue() && Ashes1ashesModVariables.MapVariables.get((LevelAccessor)world).tiempoRompeVidrios == 0.0 && Mth.m_216271_((RandomSource)RandomSource.m_216327_(), (int)1, (int)((int)((Double)ConfiguracionConfiguration.JUGADORROMPEVIDRIOS.get()).doubleValue())) == 1) {
+            sx = Mth.m_216263_((RandomSource)RandomSource.m_216327_(), (double)-1.0, (double)((Double)ConfiguracionConfiguration.BLOQUESDISTANCIA.get()));
             found = false;
             for (int index0 = 0; index0 < 6; ++index0) {
-                sy = Mth.nextDouble((RandomSource)RandomSource.create(), (double)-1.0, (double)((Double)ConfiguracionConfiguration.BLOQUESDISTANCIA.get()));
+                sy = Mth.m_216263_((RandomSource)RandomSource.m_216327_(), (double)-1.0, (double)((Double)ConfiguracionConfiguration.BLOQUESDISTANCIA.get()));
                 for (int index1 = 0; index1 < 6; ++index1) {
-                    sz = Mth.nextDouble((RandomSource)RandomSource.create(), (double)-1.0, (double)((Double)ConfiguracionConfiguration.BLOQUESDISTANCIA.get()));
+                    sz = Mth.m_216263_((RandomSource)RandomSource.m_216327_(), (double)-1.0, (double)((Double)ConfiguracionConfiguration.BLOQUESDISTANCIA.get()));
                     for (int index2 = 0; index2 < 6; ++index2) {
-                        if (world.getBlockState(BlockPos.containing((double)(x + sx), (double)(y + sy), (double)(z + sz))).getBlock() == Blocks.GLASS || world.getBlockState(BlockPos.containing((double)(x + sx), (double)(y + sy), (double)(z + sz))).getBlock() == Blocks.GLASS_PANE || world.getBlockState(BlockPos.containing((double)(x + sx), (double)(y + sy), (double)(z + sz))).is(BlockTags.create((ResourceLocation)ResourceLocation.parse("minecraft:impermeable")))) {
-                            BlockPos _bp = BlockPos.containing((double)(x + sx), (double)(y + sy), (double)(z + sz));
-                            BlockState _bs = Blocks.AIR.defaultBlockState();
-                            BlockState _bso = world.getBlockState(_bp);
-                            for (Map.Entry entry : _bso.getValues().entrySet()) {
-                                Property _property = _bs.getBlock().getStateDefinition().getProperty(((Property)entry.getKey()).getName());
-                                if (_property == null || _bs.getValue(_property) == null) continue;
+                        if (world.m_8055_(BlockPos.m_274561_((double)(x + sx), (double)(y + sy), (double)(z + sz))).m_60734_() == Blocks.f_50058_ || world.m_8055_(BlockPos.m_274561_((double)(x + sx), (double)(y + sy), (double)(z + sz))).m_60734_() == Blocks.f_50185_ || world.m_8055_(BlockPos.m_274561_((double)(x + sx), (double)(y + sy), (double)(z + sz))).m_204336_(BlockTags.create((ResourceLocation)new ResourceLocation("minecraft:impermeable")))) {
+                            BlockPos _bp = BlockPos.m_274561_((double)(x + sx), (double)(y + sy), (double)(z + sz));
+                            BlockState _bs = Blocks.f_50016_.m_49966_();
+                            BlockState _bso = world.m_8055_(_bp);
+                            for (Map.Entry entry : _bso.m_61148_().entrySet()) {
+                                Property _property = _bs.m_60734_().m_49965_().m_61081_(((Property)entry.getKey()).m_61708_());
+                                if (_property == null || _bs.m_61143_(_property) == null) continue;
                                 try {
-                                    _bs = (BlockState)_bs.setValue(_property, (Comparable)entry.getValue());
+                                    _bs = (BlockState)_bs.m_61124_(_property, (Comparable)entry.getValue());
                                 }
                                 catch (Exception exception) {}
                             }
-                            world.setBlock(_bp, _bs, 3);
+                            world.m_7731_(_bp, _bs, 3);
                             found = true;
                         }
                         sz += 1.0;
@@ -77,10 +95,10 @@ public class RomperVidrioAlrededorProcedure {
             }
             if (found && world instanceof Level) {
                 Level _level = (Level)world;
-                if (!_level.isClientSide()) {
-                    _level.playSound(null, BlockPos.containing((double)x, (double)y, (double)z), (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.glass.break")), SoundSource.NEUTRAL, 1.0f, 1.0f);
+                if (!_level.m_5776_()) {
+                    _level.m_5594_(null, BlockPos.m_274561_((double)x, (double)y, (double)z), (SoundEvent)ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("block.glass.break")), SoundSource.NEUTRAL, 1.0f, 1.0f);
                 } else {
-                    _level.playLocalSound(x, y, z, (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.glass.break")), SoundSource.NEUTRAL, 1.0f, 1.0f, false);
+                    _level.m_7785_(x, y, z, (SoundEvent)ForgeRegistries.SOUND_EVENTS.getValue(new ResourceLocation("block.glass.break")), SoundSource.NEUTRAL, 1.0f, 1.0f, false);
                 }
             }
         }

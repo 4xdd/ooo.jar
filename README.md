@@ -1,68 +1,74 @@
-# ashes1ashes — NeoForge 1.21.1 Port
+# ashes1ashes (Forge 1.20.1) — decompile / rebuild notes
 
-Port of the Forge 1.20.1 `ashes1ashes` mod to **NeoForge 1.21.1**, including the multiplayer NPE fix.
+## Layout
 
-## Requirements
+| Path | Purpose |
+|------|---------|
+| `mod-extract/` | Raw JAR contents (classes + assets) |
+| `mod-decompiled/` | CFR-decompiled Java sources |
+| `ashes1ashes-1.20.1-2.5-multiplayer-fix-patched.jar` | Bytecode-patched JAR (multiplayer NPE fix) |
+| `tools/patch.sh` | Re-run the bytecode patcher |
 
-- **Java 21** (Minecraft 1.21.1 toolchain)
-- **NeoForge 21.1.241**
-- **GeckoLib 4.8.4** for NeoForge 1.21.1 (declared as optional dependency; install separately in your mods folder)
+## Multiplayer crash (NPE)
 
-## Install (players)
+**Error:**
+```
+Internal Exception: java.lang.NullPointerException:
+Cannot invoke "net.minecraft.nbt.CompoundTag.m_128459_(String)" because "nbt" is null
+```
 
-1. Install NeoForge 1.21.1 for Minecraft 1.21.1
-2. Install [GeckoLib for NeoForge 1.21.1](https://www.curseforge.com/minecraft/mc-mods/geckolib/files/all?version=1.21.1)
-3. Copy `build/libs/ashes1ashes-2.5-neoforge.jar` into your `mods` folder
+`m_128459_` is obfuscated `CompoundTag.getDouble()`.
 
-## Build from source
+### Root cause
+
+This is **not** an intentional multiplayer block. It is a bug in MCreator-generated network/saved-data code in
+`Ashes1ashesModVariables`:
+
+1. **`PlayerVariables.readNBT(Tag)`** — calls `getDouble` on NBT without checking for `null`.
+2. **`MapVariables.read(CompoundTag)`** — same issue for world map variables.
+3. **`PlayerVariablesSyncMessage` constructor** — reads packet NBT and passes it straight to `readNBT` with no null guard (unlike `SavedDataSyncMessage`, which already checks).
+
+On multiplayer join, Forge/the server can send **null or missing NBT** for new players or uninitialized saved data. Singleplayer often masks this because data is already present locally.
+
+### Fix applied
+
+The patched JAR adds early `if (nbt == null) return;` guards in:
+
+- `Ashes1ashesModVariables$PlayerVariables.readNBT`
+- `Ashes1ashesModVariables$MapVariables.read`
+
+Matching source edits are in `mod-decompiled/nothing/its/real/network/Ashes1ashesModVariables.java`.
+
+### Install
+
+Replace the mod in your `mods` folder with:
+
+`ashes1ashes-1.20.1-2.5-multiplayer-fix-patched.jar`
+
+Server **and** all clients should use the same patched build.
+
+### Re-patch
 
 ```bash
-export JAVA_HOME=/path/to/jdk-21
-./gradlew build
+./tools/patch.sh
 ```
 
-Output JAR: `build/libs/ashes1ashes-2.5-neoforge.jar`
+## Full source rebuild (Forge MDK)
 
-> **Note:** If your project path contains special characters, run Gradle from a path without them (or use `/tmp/ashes-build` as a staging copy). Gradle can mis-resolve paths with trailing backslashes.
+Decompiled sources are a starting point only — they will not compile as-is without a Forge 1.20.1 MDK workspace and dependency setup (GeckoLib, etc.).
 
-## What changed in the port
+Suggested workflow:
 
-| Area | Forge 1.20.1 | NeoForge 1.21.1 |
-|------|----------------|-----------------|
-| Loader packages | `net.minecraftforge.*` | `net.neoforged.*` |
-| Registries | `ForgeRegistries`, `RegistryObject` | `Registries`, `DeferredHolder` |
-| Player variables | Capabilities (`LazyOptional`) | **Data attachments** (`AttachmentType`) |
-| Networking | `SimpleChannel` | `RegisterPayloadHandlersEvent` + `CustomPacketPayload` |
-| Entities | `PlayMessages` / `NetworkHooks` spawn | Vanilla entity spawn (constructors removed) |
-| GeckoLib | `core.animation` packages | `software.bernie.geckolib.animation` |
-| Tick events | `TickEvent.ServerTickEvent` + phase | `ServerTickEvent.Post` |
-| Saved data | `save(CompoundTag)` | `save(CompoundTag, HolderLookup.Provider)` |
+1. Generate a Forge 1.20.1 MDK project (`gradle setup`).
+2. Copy `mod-decompiled/nothing/` → `src/main/java/nothing/`.
+3. Copy `mod-extract/assets/` → `src/main/resources/assets/`.
+4. Copy `mod-extract/META-INF/mods.toml` and `pack.mcmeta`.
+5. Add dependencies from `mods.toml` (GeckoLib for 1.20.1, etc.).
+6. Apply the NBT null-check fix in `Ashes1ashesModVariables.java`.
+7. `./gradlew build`
 
-## Debug commands (cheats enabled, permission level 2)
+## Other notes
 
-```
-/ashes1ashes debug timers              # show all map timer values
-/ashes1ashes debug timers zero         # set all timers to 0 (ready to fire)
-/ashes1ashes debug timers set <name> <value>
-/ashes1ashes debug player              # show your player attachment variables
-/ashes1ashes trigger list              # list triggerable events
-/ashes1ashes trigger <event>           # fire an event at your position
-```
-
-Timer names: `spawn`, `sounds`, `night`, `entities`, `structures`, `n_spawn`, `glass`
-
-Example: `/ashes1ashes debug timers zero` then `/ashes1ashes trigger spawn`
-
-
-The original multiplayer crash (`NullPointerException` on null NBT in `PlayerVariables.readNBT`) is fixed in `Ashes1ashesModVariables` via null-safe reads and attachment-based player data.
-
-## Project layout
-
-```
-rebuild-neoforge/
-├── build.gradle          # NeoForge ModDevGradle + GeckoLib
-├── gradle.properties
-├── src/main/java/        # Ported sources (146 classes)
-├── src/main/resources/   # Assets (unchanged from original mod)
-└── tools/                # Port scripts (mapping, GeckoLib, fixes)
-```
+- Mod ID: `ashes1ashes`, package: `nothing.its.real`, author: EBALIA
+- `PlayerVariablesSyncMessage` is registered **twice** in `FMLCommonSetupEvent` (`init` + `registerMessage`) — harmless but sloppy; a full rebuild should remove the duplicate registration.
+- Some horror-event procedures run `kick @p` on certain deaths (e.g. balloon) — gameplay behavior, not a connection block.

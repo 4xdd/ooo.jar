@@ -1,152 +1,186 @@
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  net.minecraft.client.Minecraft
+ *  net.minecraft.core.Direction
+ *  net.minecraft.nbt.CompoundTag
+ *  net.minecraft.nbt.Tag
+ *  net.minecraft.network.FriendlyByteBuf
+ *  net.minecraft.resources.ResourceLocation
+ *  net.minecraft.server.level.ServerLevel
+ *  net.minecraft.server.level.ServerPlayer
+ *  net.minecraft.world.entity.Entity
+ *  net.minecraft.world.entity.player.Player
+ *  net.minecraft.world.level.Level
+ *  net.minecraft.world.level.LevelAccessor
+ *  net.minecraft.world.level.ServerLevelAccessor
+ *  net.minecraft.world.level.saveddata.SavedData
+ *  net.minecraftforge.common.capabilities.Capability
+ *  net.minecraftforge.common.capabilities.CapabilityManager
+ *  net.minecraftforge.common.capabilities.CapabilityToken
+ *  net.minecraftforge.common.capabilities.ICapabilityProvider
+ *  net.minecraftforge.common.capabilities.ICapabilitySerializable
+ *  net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent
+ *  net.minecraftforge.common.util.FakePlayer
+ *  net.minecraftforge.common.util.LazyOptional
+ *  net.minecraftforge.event.AttachCapabilitiesEvent
+ *  net.minecraftforge.event.entity.player.PlayerEvent$Clone
+ *  net.minecraftforge.event.entity.player.PlayerEvent$PlayerChangedDimensionEvent
+ *  net.minecraftforge.event.entity.player.PlayerEvent$PlayerLoggedInEvent
+ *  net.minecraftforge.event.entity.player.PlayerEvent$PlayerRespawnEvent
+ *  net.minecraftforge.eventbus.api.SubscribeEvent
+ *  net.minecraftforge.fml.common.Mod$EventBusSubscriber
+ *  net.minecraftforge.fml.common.Mod$EventBusSubscriber$Bus
+ *  net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent
+ *  net.minecraftforge.network.NetworkEvent$Context
+ *  net.minecraftforge.network.PacketDistributor
+ */
 package nothing.its.real.network;
 
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.codecs.RecordCodecBuilder;
+import java.util.ArrayList;
+import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.saveddata.SavedData;
-
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.attachment.AttachmentType;
-import net.neoforged.neoforge.attachment.IAttachmentHolder;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
-import net.neoforged.neoforge.network.PacketDistributor;
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import net.neoforged.neoforge.network.handling.IPayloadContext;
-import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.CapabilityManager;
+import net.minecraftforge.common.capabilities.CapabilityToken;
+import net.minecraftforge.common.capabilities.ICapabilityProvider;
+import net.minecraftforge.common.capabilities.ICapabilitySerializable;
+import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
+import net.minecraftforge.common.util.FakePlayer;
+import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.event.AttachCapabilitiesEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.minecraftforge.network.NetworkEvent;
+import net.minecraftforge.network.PacketDistributor;
 import nothing.its.real.Ashes1ashesMod;
-import org.jetbrains.annotations.Nullable;
 
-import java.util.ArrayList;
-import java.util.Optional;
-import java.util.function.Supplier;
-
+@Mod.EventBusSubscriber(bus=Mod.EventBusSubscriber.Bus.MOD)
 public class Ashes1ashesModVariables {
-    public static final DeferredRegister<AttachmentType<?>> ATTACHMENTS =
-            DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, Ashes1ashesMod.MODID);
+    public static final Capability<PlayerVariables> PLAYER_VARIABLES_CAPABILITY = CapabilityManager.get((CapabilityToken)new CapabilityToken<PlayerVariables>(){});
 
-    public static final Supplier<AttachmentType<PlayerVariables>> PLAYER_VARIABLES =
-            ATTACHMENTS.register("player_variables", () ->
-                    AttachmentType.builder(PlayerVariables::new)
-                            .serialize(PlayerVariables.CODEC)
-                            .copyOnDeath()
-                            .build()
-            );
-
-    public static void registerPayloads(RegisterPayloadHandlersEvent event) {
-        event.registrar("1")
-                .playToClient(SavedDataSyncPayload.TYPE, SavedDataSyncPayload.STREAM_CODEC, SavedDataSyncPayload::handle)
-                .playToClient(PlayerVariablesSyncPayload.TYPE, PlayerVariablesSyncPayload.STREAM_CODEC, PlayerVariablesSyncPayload::handle);
+    @SubscribeEvent
+    public static void init(FMLCommonSetupEvent event) {
+        Ashes1ashesMod.addNetworkMessage(SavedDataSyncMessage.class, SavedDataSyncMessage::buffer, SavedDataSyncMessage::new, SavedDataSyncMessage::handler);
+        Ashes1ashesMod.addNetworkMessage(PlayerVariablesSyncMessage.class, PlayerVariablesSyncMessage::buffer, PlayerVariablesSyncMessage::new, PlayerVariablesSyncMessage::handler);
     }
 
-    public static PlayerVariables getPlayerVariables(Entity entity) {
-        if (entity instanceof IAttachmentHolder holder) {
-            return holder.getData(PLAYER_VARIABLES);
-        }
-        return new PlayerVariables();
+    @SubscribeEvent
+    public static void init(RegisterCapabilitiesEvent event) {
+        event.register(PlayerVariables.class);
     }
 
-    public record SavedDataSyncPayload(int dataType, @Nullable CompoundTag data) implements CustomPacketPayload {
-        public static final Type<SavedDataSyncPayload> TYPE = new Type<>(
-                ResourceLocation.fromNamespaceAndPath(Ashes1ashesMod.MODID, "saved_data_sync")
-        );
+    @SubscribeEvent
+    public static void registerMessage(FMLCommonSetupEvent event) {
+        Ashes1ashesMod.addNetworkMessage(PlayerVariablesSyncMessage.class, PlayerVariablesSyncMessage::buffer, PlayerVariablesSyncMessage::new, PlayerVariablesSyncMessage::handler);
+    }
 
-        public static final StreamCodec<RegistryFriendlyByteBuf, SavedDataSyncPayload> STREAM_CODEC = StreamCodec.composite(
-                ByteBufCodecs.VAR_INT,
-                SavedDataSyncPayload::dataType,
-                ByteBufCodecs.OPTIONAL_COMPOUND_TAG,
-                payload -> Optional.ofNullable(payload.data()),
-                (dataType, optional) -> new SavedDataSyncPayload(dataType, optional.orElse(null))
-        );
+    public static class SavedDataSyncMessage {
+        private final int type;
+        private SavedData data;
 
-        @Override
-        public Type<? extends CustomPacketPayload> type() {
-            return TYPE;
-        }
-
-        public static void handle(SavedDataSyncPayload message, IPayloadContext context) {
-            context.enqueueWork(() -> {
-                if (message.data() == null) {
-                    return;
-                }
-                if (message.dataType() == 0) {
-                    MapVariables data = new MapVariables();
-                    data.read(message.data());
-                    MapVariables.clientSide = data;
+        public SavedDataSyncMessage(FriendlyByteBuf buffer) {
+            this.type = buffer.readInt();
+            CompoundTag nbt = buffer.m_130260_();
+            if (nbt != null) {
+                this.data = this.type == 0 ? new MapVariables() : new WorldVariables();
+                SavedData savedData = this.data;
+                if (savedData instanceof MapVariables) {
+                    MapVariables mapVariables = (MapVariables)savedData;
+                    mapVariables.read(nbt);
                 } else {
-                    WorldVariables data = new WorldVariables();
-                    data.read(message.data());
-                    WorldVariables.clientSide = data;
+                    savedData = this.data;
+                    if (savedData instanceof WorldVariables) {
+                        WorldVariables worldVariables = (WorldVariables)savedData;
+                        worldVariables.read(nbt);
+                    }
+                }
+            }
+        }
+
+        public SavedDataSyncMessage(int type, SavedData data) {
+            this.type = type;
+            this.data = data;
+        }
+
+        public static void buffer(SavedDataSyncMessage message, FriendlyByteBuf buffer) {
+            buffer.writeInt(message.type);
+            if (message.data != null) {
+                buffer.m_130079_(message.data.m_7176_(new CompoundTag()));
+            }
+        }
+
+        public static void handler(SavedDataSyncMessage message, Supplier<NetworkEvent.Context> contextSupplier) {
+            NetworkEvent.Context context = contextSupplier.get();
+            context.enqueueWork(() -> {
+                if (!context.getDirection().getReceptionSide().isServer() && message.data != null) {
+                    if (message.type == 0) {
+                        MapVariables.clientSide = (MapVariables)message.data;
+                    } else {
+                        WorldVariables.clientSide = (WorldVariables)message.data;
+                    }
                 }
             });
+            context.setPacketHandled(true);
         }
     }
 
-    public record PlayerVariablesSyncPayload(CompoundTag data, int targetEntityId) implements CustomPacketPayload {
-        public static final Type<PlayerVariablesSyncPayload> TYPE = new Type<>(
-                ResourceLocation.fromNamespaceAndPath(Ashes1ashesMod.MODID, "player_variables_sync")
-        );
+    public static class PlayerVariablesSyncMessage {
+        private final int target;
+        private final PlayerVariables data;
 
-        public static final StreamCodec<RegistryFriendlyByteBuf, PlayerVariablesSyncPayload> STREAM_CODEC = StreamCodec.composite(
-                ByteBufCodecs.TRUSTED_COMPOUND_TAG,
-                PlayerVariablesSyncPayload::data,
-                ByteBufCodecs.VAR_INT,
-                PlayerVariablesSyncPayload::targetEntityId,
-                PlayerVariablesSyncPayload::new
-        );
-
-        @Override
-        public Type<? extends CustomPacketPayload> type() {
-            return TYPE;
+        public PlayerVariablesSyncMessage(FriendlyByteBuf buffer) {
+            this.data = new PlayerVariables();
+            CompoundTag nbt = buffer.m_130260_();
+            if (nbt != null) {
+                this.data.readNBT((Tag)nbt);
+            }
+            this.target = buffer.readInt();
         }
 
-        public static void handle(PlayerVariablesSyncPayload message, IPayloadContext context) {
+        public PlayerVariablesSyncMessage(PlayerVariables data, int entityid) {
+            this.data = data;
+            this.target = entityid;
+        }
+
+        public static void buffer(PlayerVariablesSyncMessage message, FriendlyByteBuf buffer) {
+            buffer.m_130079_((CompoundTag)message.data.writeNBT());
+            buffer.writeInt(message.target);
+        }
+
+        public static void handler(PlayerVariablesSyncMessage message, Supplier<NetworkEvent.Context> contextSupplier) {
+            NetworkEvent.Context context = contextSupplier.get();
             context.enqueueWork(() -> {
-                if (Minecraft.getInstance().level == null) {
-                    return;
+                if (!context.getDirection().getReceptionSide().isServer()) {
+                    PlayerVariables variables = (PlayerVariables)Minecraft.m_91087_().f_91074_.m_9236_().m_6815_(message.target).getCapability(PLAYER_VARIABLES_CAPABILITY, null).orElse((Object)new PlayerVariables());
+                    variables.PlayerEntra = message.data.PlayerEntra;
+                    variables.PlayerEntraBloque = message.data.PlayerEntraBloque;
+                    variables.playerPosicionX = message.data.playerPosicionX;
+                    variables.playerPosicionY = message.data.playerPosicionY;
+                    variables.playerPosicionZ = message.data.playerPosicionZ;
                 }
-                Entity entity = Minecraft.getInstance().level.getEntity(message.targetEntityId());
-                if (entity == null) {
-                    return;
-                }
-                PlayerVariables variables = getPlayerVariables(entity);
-                variables.readNBT(message.data());
             });
+            context.setPacketHandled(true);
         }
     }
 
     public static class PlayerVariables {
-        public static final Codec<PlayerVariables> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-                Codec.DOUBLE.fieldOf("PlayerEntra").forGetter(v -> v.PlayerEntra),
-                Codec.DOUBLE.fieldOf("PlayerEntraBloque").forGetter(v -> v.PlayerEntraBloque),
-                Codec.DOUBLE.fieldOf("playerPosicionX").forGetter(v -> v.playerPosicionX),
-                Codec.DOUBLE.fieldOf("playerPosicionY").forGetter(v -> v.playerPosicionY),
-                Codec.DOUBLE.fieldOf("playerPosicionZ").forGetter(v -> v.playerPosicionZ)
-        ).apply(instance, (a, b, c, d, e) -> {
-            PlayerVariables pv = new PlayerVariables();
-            pv.PlayerEntra = a;
-            pv.PlayerEntraBloque = b;
-            pv.playerPosicionX = c;
-            pv.playerPosicionY = d;
-            pv.playerPosicionZ = e;
-            return pv;
-        }));
-
         public double PlayerEntra = 0.0;
         public double PlayerEntraBloque = 0.0;
         public double playerPosicionX = 0.0;
@@ -154,39 +188,66 @@ public class Ashes1ashesModVariables {
         public double playerPosicionZ = 0.0;
 
         public void syncPlayerVariables(Entity entity) {
-            if (entity instanceof ServerPlayer serverPlayer) {
-                CompoundTag nbt = (CompoundTag) this.writeNBT();
-                PacketDistributor.sendToPlayersInDimension(
-                        serverPlayer.serverLevel(),
-                        new PlayerVariablesSyncPayload(nbt, entity.getId())
-                );
+            if (entity instanceof ServerPlayer) {
+                ServerPlayer serverPlayer = (ServerPlayer)entity;
+                Ashes1ashesMod.PACKET_HANDLER.send(PacketDistributor.DIMENSION.with(() -> ((Level)entity.m_9236_()).m_46472_()), (Object)new PlayerVariablesSyncMessage(this, entity.m_19879_()));
             }
         }
 
         public Tag writeNBT() {
             CompoundTag nbt = new CompoundTag();
-            nbt.putDouble("PlayerEntra", this.PlayerEntra);
-            nbt.putDouble("PlayerEntraBloque", this.PlayerEntraBloque);
-            nbt.putDouble("playerPosicionX", this.playerPosicionX);
-            nbt.putDouble("playerPosicionY", this.playerPosicionY);
-            nbt.putDouble("playerPosicionZ", this.playerPosicionZ);
+            nbt.m_128347_("PlayerEntra", this.PlayerEntra);
+            nbt.m_128347_("PlayerEntraBloque", this.PlayerEntraBloque);
+            nbt.m_128347_("playerPosicionX", this.playerPosicionX);
+            nbt.m_128347_("playerPosicionY", this.playerPosicionY);
+            nbt.m_128347_("playerPosicionZ", this.playerPosicionZ);
             return nbt;
         }
 
-        public void readNBT(Tag tag) {
-            if (tag == null) {
+        public void readNBT(Tag Tag2) {
+            if (Tag2 == null) {
                 return;
             }
-            CompoundTag nbt = (CompoundTag) tag;
-            this.PlayerEntra = nbt.getDouble("PlayerEntra");
-            this.PlayerEntraBloque = nbt.getDouble("PlayerEntraBloque");
-            this.playerPosicionX = nbt.getDouble("playerPosicionX");
-            this.playerPosicionY = nbt.getDouble("playerPosicionY");
-            this.playerPosicionZ = nbt.getDouble("playerPosicionZ");
+            CompoundTag nbt = (CompoundTag)Tag2;
+            this.PlayerEntra = nbt.m_128459_("PlayerEntra");
+            this.PlayerEntraBloque = nbt.m_128459_("PlayerEntraBloque");
+            this.playerPosicionX = nbt.m_128459_("playerPosicionX");
+            this.playerPosicionY = nbt.m_128459_("playerPosicionY");
+            this.playerPosicionZ = nbt.m_128459_("playerPosicionZ");
         }
     }
 
-    public static class MapVariables extends SavedData {
+    @Mod.EventBusSubscriber
+    private static class PlayerVariablesProvider
+    implements ICapabilitySerializable<Tag> {
+        private final PlayerVariables playerVariables = new PlayerVariables();
+        private final LazyOptional<PlayerVariables> instance = LazyOptional.of(() -> this.playerVariables);
+
+        private PlayerVariablesProvider() {
+        }
+
+        @SubscribeEvent
+        public static void onAttachCapabilities(AttachCapabilitiesEvent<Entity> event) {
+            if (event.getObject() instanceof Player && !(event.getObject() instanceof FakePlayer)) {
+                event.addCapability(new ResourceLocation("ashes1ashes", "player_variables"), (ICapabilityProvider)new PlayerVariablesProvider());
+            }
+        }
+
+        public <T> LazyOptional<T> getCapability(Capability<T> cap, Direction side) {
+            return cap == PLAYER_VARIABLES_CAPABILITY ? this.instance.cast() : LazyOptional.empty();
+        }
+
+        public Tag serializeNBT() {
+            return this.playerVariables.writeNBT();
+        }
+
+        public void deserializeNBT(Tag nbt) {
+            this.playerVariables.readNBT(nbt);
+        }
+    }
+
+    public static class MapVariables
+    extends SavedData {
         public static final String DATA_NAME = "ashes1ashes_mapvars";
         public double tiempoSonidos = 0.0;
         public double tiempoSpawn = 0.0;
@@ -207,53 +268,44 @@ public class Ashes1ashesModVariables {
             if (nbt == null) {
                 return;
             }
-            this.tiempoSonidos = nbt.getDouble("tiempoSonidos");
-            this.tiempoSpawn = nbt.getDouble("tiempoSpawn");
-            this.tiempoNoche = nbt.getDouble("tiempoNoche");
-            this.tiempoEntidades = nbt.getDouble("tiempoEntidades");
-            this.tiempoEstructuras = nbt.getDouble("tiempoEstructuras");
-            this.spawnNGlobal = nbt.getDouble("spawnNGlobal");
-            this.tiempoRompeVidrios = nbt.getDouble("tiempoRompeVidrios");
+            this.tiempoSonidos = nbt.m_128459_("tiempoSonidos");
+            this.tiempoSpawn = nbt.m_128459_("tiempoSpawn");
+            this.tiempoNoche = nbt.m_128459_("tiempoNoche");
+            this.tiempoEntidades = nbt.m_128459_("tiempoEntidades");
+            this.tiempoEstructuras = nbt.m_128459_("tiempoEstructuras");
+            this.spawnNGlobal = nbt.m_128459_("spawnNGlobal");
+            this.tiempoRompeVidrios = nbt.m_128459_("tiempoRompeVidrios");
         }
 
-        @Override
-        public CompoundTag save(CompoundTag nbt, HolderLookup.Provider provider) {
-            nbt.putDouble("tiempoSonidos", this.tiempoSonidos);
-            nbt.putDouble("tiempoSpawn", this.tiempoSpawn);
-            nbt.putDouble("tiempoNoche", this.tiempoNoche);
-            nbt.putDouble("tiempoEntidades", this.tiempoEntidades);
-            nbt.putDouble("tiempoEstructuras", this.tiempoEstructuras);
-            nbt.putDouble("spawnNGlobal", this.spawnNGlobal);
-            nbt.putDouble("tiempoRompeVidrios", this.tiempoRompeVidrios);
+        public CompoundTag m_7176_(CompoundTag nbt) {
+            nbt.m_128347_("tiempoSonidos", this.tiempoSonidos);
+            nbt.m_128347_("tiempoSpawn", this.tiempoSpawn);
+            nbt.m_128347_("tiempoNoche", this.tiempoNoche);
+            nbt.m_128347_("tiempoEntidades", this.tiempoEntidades);
+            nbt.m_128347_("tiempoEstructuras", this.tiempoEstructuras);
+            nbt.m_128347_("spawnNGlobal", this.spawnNGlobal);
+            nbt.m_128347_("tiempoRompeVidrios", this.tiempoRompeVidrios);
             return nbt;
         }
 
         public void syncData(LevelAccessor world) {
-            this.setDirty();
-            if (world instanceof ServerLevel level && !level.isClientSide()) {
-                CompoundTag tag = this.save(new CompoundTag(), level.registryAccess());
-                PacketDistributor.sendToAllPlayers(new SavedDataSyncPayload(0, tag));
+            this.m_77762_();
+            if (world instanceof Level && !world.m_5776_()) {
+                Ashes1ashesMod.PACKET_HANDLER.send(PacketDistributor.ALL.noArg(), (Object)new SavedDataSyncMessage(0, this));
             }
         }
 
         public static MapVariables get(LevelAccessor world) {
-            if (world instanceof ServerLevelAccessor serverLevelAccessor) {
-                ServerLevel overworld = serverLevelAccessor.getLevel().getServer().getLevel(Level.OVERWORLD);
-                if (overworld == null) {
-                    return clientSide;
-                }
-                return overworld.getDataStorage().computeIfAbsent(FACTORY, DATA_NAME);
+            if (world instanceof ServerLevelAccessor) {
+                ServerLevelAccessor serverLevelAcc = (ServerLevelAccessor)world;
+                return (MapVariables)serverLevelAcc.m_6018_().m_7654_().m_129880_(Level.f_46428_).m_8895_().m_164861_(e -> MapVariables.load(e), MapVariables::new, DATA_NAME);
             }
             return clientSide;
         }
-
-        private static final SavedData.Factory<MapVariables> FACTORY = new SavedData.Factory<>(
-                MapVariables::new,
-                (tag, provider) -> MapVariables.load(tag)
-        );
     }
 
-    public static class WorldVariables extends SavedData {
+    public static class WorldVariables
+    extends SavedData {
         public static final String DATA_NAME = "ashes1ashes_worldvars";
         static WorldVariables clientSide = new WorldVariables();
 
@@ -266,57 +318,52 @@ public class Ashes1ashesModVariables {
         public void read(CompoundTag nbt) {
         }
 
-        @Override
-        public CompoundTag save(CompoundTag nbt, HolderLookup.Provider provider) {
+        public CompoundTag m_7176_(CompoundTag nbt) {
             return nbt;
         }
 
         public void syncData(LevelAccessor world) {
-            this.setDirty();
-            if (world instanceof ServerLevel level && !level.isClientSide()) {
-                CompoundTag tag = this.save(new CompoundTag(), level.registryAccess());
-                PacketDistributor.sendToPlayersInDimension(level, new SavedDataSyncPayload(1, tag));
+            Level level;
+            this.m_77762_();
+            if (world instanceof Level && !(level = (Level)world).m_5776_()) {
+                Ashes1ashesMod.PACKET_HANDLER.send(PacketDistributor.DIMENSION.with(() -> ((Level)level).m_46472_()), (Object)new SavedDataSyncMessage(1, this));
             }
         }
 
         public static WorldVariables get(LevelAccessor world) {
-            if (world instanceof ServerLevel level) {
-                return level.getDataStorage().computeIfAbsent(FACTORY, DATA_NAME);
+            if (world instanceof ServerLevel) {
+                ServerLevel level = (ServerLevel)world;
+                return (WorldVariables)level.m_8895_().m_164861_(e -> WorldVariables.load(e), WorldVariables::new, DATA_NAME);
             }
             return clientSide;
         }
-
-        private static final SavedData.Factory<WorldVariables> FACTORY = new SavedData.Factory<>(
-                WorldVariables::new,
-                (tag, provider) -> WorldVariables.load(tag)
-        );
     }
 
-    @EventBusSubscriber(modid = Ashes1ashesMod.MODID)
+    @Mod.EventBusSubscriber
     public static class EventBusVariableHandlers {
         @SubscribeEvent
         public static void onPlayerLoggedInSyncPlayerVariables(PlayerEvent.PlayerLoggedInEvent event) {
-            if (!event.getEntity().level().isClientSide()) {
-                for (Entity entityIterator : new ArrayList<>(event.getEntity().level().players())) {
-                    getPlayerVariables(entityIterator).syncPlayerVariables(entityIterator);
+            if (!event.getEntity().m_9236_().m_5776_()) {
+                for (Entity entityiterator : new ArrayList(event.getEntity().m_9236_().m_6907_())) {
+                    ((PlayerVariables)entityiterator.getCapability(PLAYER_VARIABLES_CAPABILITY, null).orElse((Object)new PlayerVariables())).syncPlayerVariables(entityiterator);
                 }
             }
         }
 
         @SubscribeEvent
         public static void onPlayerRespawnedSyncPlayerVariables(PlayerEvent.PlayerRespawnEvent event) {
-            if (!event.getEntity().level().isClientSide()) {
-                for (Entity entityIterator : new ArrayList<>(event.getEntity().level().players())) {
-                    getPlayerVariables(entityIterator).syncPlayerVariables(entityIterator);
+            if (!event.getEntity().m_9236_().m_5776_()) {
+                for (Entity entityiterator : new ArrayList(event.getEntity().m_9236_().m_6907_())) {
+                    ((PlayerVariables)entityiterator.getCapability(PLAYER_VARIABLES_CAPABILITY, null).orElse((Object)new PlayerVariables())).syncPlayerVariables(entityiterator);
                 }
             }
         }
 
         @SubscribeEvent
         public static void onPlayerChangedDimensionSyncPlayerVariables(PlayerEvent.PlayerChangedDimensionEvent event) {
-            if (!event.getEntity().level().isClientSide()) {
-                for (Entity entityIterator : new ArrayList<>(event.getEntity().level().players())) {
-                    getPlayerVariables(entityIterator).syncPlayerVariables(entityIterator);
+            if (!event.getEntity().m_9236_().m_5776_()) {
+                for (Entity entityiterator : new ArrayList(event.getEntity().m_9236_().m_6907_())) {
+                    ((PlayerVariables)entityiterator.getCapability(PLAYER_VARIABLES_CAPABILITY, null).orElse((Object)new PlayerVariables())).syncPlayerVariables(entityiterator);
                 }
             }
         }
@@ -324,8 +371,8 @@ public class Ashes1ashesModVariables {
         @SubscribeEvent
         public static void clonePlayer(PlayerEvent.Clone event) {
             event.getOriginal().revive();
-            PlayerVariables original = getPlayerVariables(event.getOriginal());
-            PlayerVariables clone = getPlayerVariables(event.getEntity());
+            PlayerVariables original = (PlayerVariables)event.getOriginal().getCapability(PLAYER_VARIABLES_CAPABILITY, null).orElse((Object)new PlayerVariables());
+            PlayerVariables clone = (PlayerVariables)event.getEntity().getCapability(PLAYER_VARIABLES_CAPABILITY, null).orElse((Object)new PlayerVariables());
             clone.playerPosicionX = original.playerPosicionX;
             clone.playerPosicionY = original.playerPosicionY;
             clone.playerPosicionZ = original.playerPosicionZ;
@@ -333,40 +380,34 @@ public class Ashes1ashesModVariables {
                 clone.PlayerEntra = original.PlayerEntra;
                 clone.PlayerEntraBloque = original.PlayerEntraBloque;
             }
-            if (!event.getEntity().level().isClientSide()) {
-                for (Entity entityIterator : new ArrayList<>(event.getEntity().level().players())) {
-                    getPlayerVariables(entityIterator).syncPlayerVariables(entityIterator);
+            if (!event.getEntity().m_9236_().m_5776_()) {
+                for (Entity entityiterator : new ArrayList(event.getEntity().m_9236_().m_6907_())) {
+                    ((PlayerVariables)entityiterator.getCapability(PLAYER_VARIABLES_CAPABILITY, null).orElse((Object)new PlayerVariables())).syncPlayerVariables(entityiterator);
                 }
             }
         }
 
         @SubscribeEvent
         public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
-            if (!event.getEntity().level().isClientSide()) {
-                MapVariables mapData = MapVariables.get(event.getEntity().level());
-                WorldVariables worldData = WorldVariables.get(event.getEntity().level());
-                ServerPlayer player = (ServerPlayer) event.getEntity();
-                if (mapData != null) {
-                    CompoundTag tag = mapData.save(new CompoundTag(), player.registryAccess());
-                    PacketDistributor.sendToPlayer(player, new SavedDataSyncPayload(0, tag));
+            if (!event.getEntity().m_9236_().m_5776_()) {
+                MapVariables mapdata = MapVariables.get((LevelAccessor)event.getEntity().m_9236_());
+                WorldVariables worlddata = WorldVariables.get((LevelAccessor)event.getEntity().m_9236_());
+                if (mapdata != null) {
+                    Ashes1ashesMod.PACKET_HANDLER.send(PacketDistributor.PLAYER.with(() -> (ServerPlayer)event.getEntity()), (Object)new SavedDataSyncMessage(0, mapdata));
                 }
-                if (worldData != null) {
-                    CompoundTag tag = worldData.save(new CompoundTag(), player.registryAccess());
-                    PacketDistributor.sendToPlayer(player, new SavedDataSyncPayload(1, tag));
+                if (worlddata != null) {
+                    Ashes1ashesMod.PACKET_HANDLER.send(PacketDistributor.PLAYER.with(() -> (ServerPlayer)event.getEntity()), (Object)new SavedDataSyncMessage(1, worlddata));
                 }
             }
         }
 
         @SubscribeEvent
         public static void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
-            if (!event.getEntity().level().isClientSide()) {
-                WorldVariables worldData = WorldVariables.get(event.getEntity().level());
-                if (worldData != null) {
-                    ServerPlayer player = (ServerPlayer) event.getEntity();
-                    CompoundTag tag = worldData.save(new CompoundTag(), player.registryAccess());
-                    PacketDistributor.sendToPlayer(player, new SavedDataSyncPayload(1, tag));
-                }
+            WorldVariables worlddata;
+            if (!event.getEntity().m_9236_().m_5776_() && (worlddata = WorldVariables.get((LevelAccessor)event.getEntity().m_9236_())) != null) {
+                Ashes1ashesMod.PACKET_HANDLER.send(PacketDistributor.PLAYER.with(() -> (ServerPlayer)event.getEntity()), (Object)new SavedDataSyncMessage(1, worlddata));
             }
         }
     }
 }
+

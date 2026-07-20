@@ -1,0 +1,31 @@
+modLoader=javafml
+loaderVersion=[47,)
+license=MIT
+
+[[mods]]
+modId="ashes1ashes"
+version="2.5-multiplayer-fix"
+displayName="ashes1ashes (multiplayer fix)"
+authors="EBALIA (decompiled + patched)"
+description="Patched build: null-safe NBT sync for multiplayer."
+
+[[dependencies.ashes1ashes]]
+modId="forge"
+mandatory=true
+versionRange="[47,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.ashes1ashes]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1]"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.ashes1ashes]]
+modId="geckolib"
+mandatory=false
+versionRange="[0,)"
+ordering="NONE"
+side="BOTH"

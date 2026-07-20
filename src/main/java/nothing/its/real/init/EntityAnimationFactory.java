@@ -1,96 +1,55 @@
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  net.minecraft.world.entity.LivingEntity
+ *  net.minecraftforge.event.entity.living.LivingEvent$LivingTickEvent
+ *  net.minecraftforge.eventbus.api.SubscribeEvent
+ *  net.minecraftforge.fml.common.Mod$EventBusSubscriber
+ *  software.bernie.geckolib.animatable.GeoEntity
+ */
 package nothing.its.real.init;
 
-import nothing.its.real.Ashes1ashesMod;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraftforge.event.entity.living.LivingEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 import nothing.its.real.entity.BalloonEntity;
 import nothing.its.real.entity.ChickenEntity;
 import nothing.its.real.entity.HijitusEntity;
 import nothing.its.real.entity.SquidEntity;
 import nothing.its.real.entity.VEntity;
-import net.minecraft.world.entity.LivingEntity;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import software.bernie.geckolib.animatable.GeoEntity;
 
-@EventBusSubscriber(modid = Ashes1ashesMod.MODID)
+@Mod.EventBusSubscriber
 public class EntityAnimationFactory {
     @SubscribeEvent
-    public static void onEntityTick(EntityTickEvent.Post event) {
-        if (event.getEntity() instanceof LivingEntity livingEntity) {
-            handleChicken(livingEntity);
-            handleSquid(livingEntity);
-            handleV(livingEntity);
-            handleBalloon(livingEntity);
-            handleHijitus(livingEntity);
-        }
-    }
-
-    private static void handleChicken(LivingEntity livingEntity) {
-        if (livingEntity instanceof ChickenEntity entity) {
-            syncAnimation(entity);
-        }
-    }
-
-    private static void handleSquid(LivingEntity livingEntity) {
-        if (livingEntity instanceof SquidEntity entity) {
-            syncAnimation(entity);
-        }
-    }
-
-    private static void handleV(LivingEntity livingEntity) {
-        if (livingEntity instanceof VEntity entity) {
-            syncAnimation(entity);
-        }
-    }
-
-    private static void handleBalloon(LivingEntity livingEntity) {
-        if (livingEntity instanceof BalloonEntity entity) {
-            syncAnimation(entity);
-        }
-    }
-
-    private static void handleHijitus(LivingEntity livingEntity) {
-        if (livingEntity instanceof HijitusEntity entity) {
-            syncAnimation(entity);
-        }
-    }
-
-    private static void syncAnimation(ChickenEntity entity) {
-        String animation = entity.getSyncedAnimation();
-        if (!"undefined".equals(animation)) {
-            entity.setAnimation("undefined");
-            entity.animationprocedure = animation;
-        }
-    }
-
-    private static void syncAnimation(SquidEntity entity) {
-        String animation = entity.getSyncedAnimation();
-        if (!"undefined".equals(animation)) {
-            entity.setAnimation("undefined");
-            entity.animationprocedure = animation;
-        }
-    }
-
-    private static void syncAnimation(VEntity entity) {
-        String animation = entity.getSyncedAnimation();
-        if (!"undefined".equals(animation)) {
-            entity.setAnimation("undefined");
-            entity.animationprocedure = animation;
-        }
-    }
-
-    private static void syncAnimation(BalloonEntity entity) {
-        String animation = entity.getSyncedAnimation();
-        if (!"undefined".equals(animation)) {
-            entity.setAnimation("undefined");
-            entity.animationprocedure = animation;
-        }
-    }
-
-    private static void syncAnimation(HijitusEntity entity) {
-        String animation = entity.getSyncedAnimation();
-        if (!"undefined".equals(animation)) {
-            entity.setAnimation("undefined");
-            entity.animationprocedure = animation;
+    public static void onEntityTick(LivingEvent.LivingTickEvent event) {
+        if (event != null && event.getEntity() != null) {
+            GeoEntity syncable;
+            Object animation;
+            LivingEntity livingEntity = event.getEntity();
+            if (livingEntity instanceof ChickenEntity && !((String)(animation = (syncable = (ChickenEntity)livingEntity).getSyncedAnimation())).equals("undefined")) {
+                syncable.setAnimation("undefined");
+                syncable.animationprocedure = animation;
+            }
+            if ((animation = event.getEntity()) instanceof SquidEntity && !((String)(animation = (syncable = (SquidEntity)((Object)animation)).getSyncedAnimation())).equals("undefined")) {
+                syncable.setAnimation("undefined");
+                syncable.animationprocedure = animation;
+            }
+            if ((animation = event.getEntity()) instanceof VEntity && !((String)(animation = (syncable = (VEntity)((Object)animation)).getSyncedAnimation())).equals("undefined")) {
+                syncable.setAnimation("undefined");
+                syncable.animationprocedure = animation;
+            }
+            if ((animation = event.getEntity()) instanceof BalloonEntity && !((String)(animation = (syncable = (BalloonEntity)((Object)animation)).getSyncedAnimation())).equals("undefined")) {
+                syncable.setAnimation("undefined");
+                syncable.animationprocedure = animation;
+            }
+            if ((animation = event.getEntity()) instanceof HijitusEntity && !((String)(animation = (syncable = (HijitusEntity)((Object)animation)).getSyncedAnimation())).equals("undefined")) {
+                syncable.setAnimation("undefined");
+                syncable.animationprocedure = animation;
+            }
         }
     }
 }
+

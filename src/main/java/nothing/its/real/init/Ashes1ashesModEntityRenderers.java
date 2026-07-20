@@ -1,12 +1,21 @@
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  net.minecraft.world.entity.EntityType
+ *  net.minecraftforge.api.distmarker.Dist
+ *  net.minecraftforge.client.event.EntityRenderersEvent$RegisterRenderers
+ *  net.minecraftforge.eventbus.api.SubscribeEvent
+ *  net.minecraftforge.fml.common.Mod$EventBusSubscriber
+ *  net.minecraftforge.fml.common.Mod$EventBusSubscriber$Bus
+ */
 package nothing.its.real.init;
 
-import nothing.its.real.Ashes1ashesMod;
-
 import net.minecraft.world.entity.EntityType;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 import nothing.its.real.client.renderer.AldeanoMladitoRenderer;
 import nothing.its.real.client.renderer.BalloonRenderer;
 import nothing.its.real.client.renderer.ChickenRenderer;
@@ -40,7 +49,7 @@ import nothing.its.real.client.renderer.VillagerRenderer;
 import nothing.its.real.client.renderer.VillagrrRenderer;
 import nothing.its.real.init.Ashes1ashesModEntities;
 
-@EventBusSubscriber(modid = Ashes1ashesMod.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(bus=Mod.EventBusSubscriber.Bus.MOD, value={Dist.CLIENT})
 public class Ashes1ashesModEntityRenderers {
     @SubscribeEvent
     public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {

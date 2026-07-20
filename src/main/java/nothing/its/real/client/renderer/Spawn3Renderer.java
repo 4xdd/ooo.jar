@@ -1,3 +1,16 @@
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  net.minecraft.client.model.HumanoidModel
+ *  net.minecraft.client.model.geom.ModelLayers
+ *  net.minecraft.client.renderer.entity.EntityRendererProvider$Context
+ *  net.minecraft.client.renderer.entity.HumanoidMobRenderer
+ *  net.minecraft.client.renderer.entity.RenderLayerParent
+ *  net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer
+ *  net.minecraft.client.renderer.entity.layers.RenderLayer
+ *  net.minecraft.resources.ResourceLocation
+ */
 package nothing.its.real.client.renderer;
 
 import net.minecraft.client.model.HumanoidModel;
@@ -13,12 +26,12 @@ import nothing.its.real.entity.Spawn3Entity;
 public class Spawn3Renderer
 extends HumanoidMobRenderer<Spawn3Entity, HumanoidModel<Spawn3Entity>> {
     public Spawn3Renderer(EntityRendererProvider.Context context) {
-        super(context, new HumanoidModel(context.bakeLayer(ModelLayers.PLAYER)), 0.0f);
-        this.addLayer((RenderLayer)new HumanoidArmorLayer((RenderLayerParent)this, new HumanoidModel(context.bakeLayer(ModelLayers.PLAYER_INNER_ARMOR)), new HumanoidModel(context.bakeLayer(ModelLayers.PLAYER_OUTER_ARMOR)), context.getModelManager()));
+        super(context, new HumanoidModel(context.m_174023_(ModelLayers.f_171162_)), 0.0f);
+        this.m_115326_((RenderLayer)new HumanoidArmorLayer((RenderLayerParent)this, new HumanoidModel(context.m_174023_(ModelLayers.f_171164_)), new HumanoidModel(context.m_174023_(ModelLayers.f_171165_)), context.m_266367_()));
     }
 
     public ResourceLocation getTextureLocation(Spawn3Entity entity) {
-        return ResourceLocation.parse("ashes1ashes:textures/entities/invisible.png");
+        return new ResourceLocation("ashes1ashes:textures/entities/invisible.png");
     }
 }
 

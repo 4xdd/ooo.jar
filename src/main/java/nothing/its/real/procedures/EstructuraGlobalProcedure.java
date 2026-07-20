@@ -1,27 +1,37 @@
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  javax.annotation.Nullable
+ *  net.minecraft.util.Mth
+ *  net.minecraft.util.RandomSource
+ *  net.minecraft.world.level.LevelAccessor
+ *  net.minecraftforge.event.TickEvent$LevelTickEvent
+ *  net.minecraftforge.event.TickEvent$Phase
+ *  net.minecraftforge.eventbus.api.Event
+ *  net.minecraftforge.eventbus.api.SubscribeEvent
+ *  net.minecraftforge.fml.common.Mod$EventBusSubscriber
+ */
 package nothing.its.real.procedures;
-
-import nothing.its.real.Ashes1ashesMod;
 
 import javax.annotation.Nullable;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.LevelAccessor;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
-import net.neoforged.bus.api.Event;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.neoforge.event.tick.LevelTickEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
 import nothing.its.real.configuration.ConfiguracionConfiguration;
 import nothing.its.real.network.Ashes1ashesModVariables;
 
-@EventBusSubscriber(modid = Ashes1ashesMod.MODID)
+@Mod.EventBusSubscriber
 public class EstructuraGlobalProcedure {
     @SubscribeEvent
-    public static void onWorldTick(LevelTickEvent.Post event) {
-        if (!OverworldTickGuard.isOverworldServerTick(event)) {
-            return;
+    public static void onWorldTick(TickEvent.LevelTickEvent event) {
+        if (event.phase == TickEvent.Phase.END) {
+            EstructuraGlobalProcedure.execute((Event)event, (LevelAccessor)event.level);
         }
-        EstructuraGlobalProcedure.execute((Event)event, (LevelAccessor)event.getLevel());
     }
 
     public static void execute(LevelAccessor world) {
@@ -30,7 +40,7 @@ public class EstructuraGlobalProcedure {
 
     private static void execute(@Nullable Event event, LevelAccessor world) {
         if (Ashes1ashesModVariables.MapVariables.get((LevelAccessor)world).tiempoEstructuras == 0.0) {
-            Ashes1ashesModVariables.MapVariables.get((LevelAccessor)world).tiempoEstructuras = Mth.nextInt((RandomSource)RandomSource.create(), (int)((int)((Double)ConfiguracionConfiguration.STUCTUREMIN.get()).doubleValue()), (int)((int)((Double)ConfiguracionConfiguration.STUCTUREMAX.get()).doubleValue()));
+            Ashes1ashesModVariables.MapVariables.get((LevelAccessor)world).tiempoEstructuras = Mth.m_216271_((RandomSource)RandomSource.m_216327_(), (int)((int)((Double)ConfiguracionConfiguration.STUCTUREMIN.get()).doubleValue()), (int)((int)((Double)ConfiguracionConfiguration.STUCTUREMAX.get()).doubleValue()));
             Ashes1ashesModVariables.MapVariables.get(world).syncData(world);
         } else {
             Ashes1ashesModVariables.MapVariables.get((LevelAccessor)world).tiempoEstructuras -= 1.0;

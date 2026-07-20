@@ -1,12 +1,43 @@
+/*
+ * Decompiled with CFR 0.152.
+ * 
+ * Could not load the following classes:
+ *  net.minecraft.core.BlockPos
+ *  net.minecraft.network.protocol.Packet
+ *  net.minecraft.network.protocol.game.ClientGamePacketListener
+ *  net.minecraft.world.damagesource.DamageSource
+ *  net.minecraft.world.damagesource.DamageTypes
+ *  net.minecraft.world.entity.AreaEffectCloud
+ *  net.minecraft.world.entity.Entity
+ *  net.minecraft.world.entity.EntityType
+ *  net.minecraft.world.entity.Mob
+ *  net.minecraft.world.entity.MobType
+ *  net.minecraft.world.entity.PathfinderMob
+ *  net.minecraft.world.entity.ai.attributes.AttributeSupplier$Builder
+ *  net.minecraft.world.entity.ai.attributes.Attributes
+ *  net.minecraft.world.entity.ai.control.FlyingMoveControl
+ *  net.minecraft.world.entity.ai.navigation.FlyingPathNavigation
+ *  net.minecraft.world.entity.ai.navigation.PathNavigation
+ *  net.minecraft.world.entity.player.Player
+ *  net.minecraft.world.entity.projectile.AbstractArrow
+ *  net.minecraft.world.entity.projectile.ThrownPotion
+ *  net.minecraft.world.level.Level
+ *  net.minecraft.world.level.block.state.BlockState
+ *  net.minecraftforge.network.NetworkHooks
+ *  net.minecraftforge.network.PlayMessages$SpawnEntity
+ */
 package nothing.its.real.entity;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -18,108 +49,128 @@ import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.ThrownPotion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.network.NetworkHooks;
+import net.minecraftforge.network.PlayMessages;
 import nothing.its.real.init.Ashes1ashesModEntities;
 
 public class MazeEntity
 extends PathfinderMob {
-public MazeEntity(EntityType<MazeEntity> type, Level world) {
-        super(type, world);
-this.xpReward = 0;
-        this.setNoAi(true);
-        this.setPersistenceRequired();
-        this.moveControl = new FlyingMoveControl((Mob)this, 10, true);
+    public MazeEntity(PlayMessages.SpawnEntity packet, Level world) {
+        this((EntityType<MazeEntity>)((EntityType)Ashes1ashesModEntities.MAZE.get()), world);
     }
-protected PathNavigation createNavigation(Level world) {
+
+    public MazeEntity(EntityType<MazeEntity> type, Level world) {
+        super(type, world);
+        this.m_274367_(0.6f);
+        this.f_21364_ = 0;
+        this.m_21557_(true);
+        this.m_21530_();
+        this.f_21342_ = new FlyingMoveControl((Mob)this, 10, true);
+    }
+
+    public Packet<ClientGamePacketListener> m_5654_() {
+        return NetworkHooks.getEntitySpawningPacket((Entity)this);
+    }
+
+    protected PathNavigation m_6037_(Level world) {
         return new FlyingPathNavigation((Mob)this, world);
     }
-public boolean removeWhenFarAway(double distanceToClosestPlayer) {
+
+    public MobType m_6336_() {
+        return MobType.f_21640_;
+    }
+
+    public boolean m_6785_(double distanceToClosestPlayer) {
         return false;
     }
 
-    public double getPassengersRidingOffset() {
+    public double m_6049_() {
         return -0.35;
     }
 
-    public boolean causeFallDamage(float l, float d, DamageSource source) {
+    public boolean m_142535_(float l, float d, DamageSource source) {
         return false;
     }
 
-    public boolean hurt(DamageSource damagesource, float amount) {
-        if (damagesource.is(DamageTypes.IN_FIRE)) {
+    public boolean m_6469_(DamageSource damagesource, float amount) {
+        if (damagesource.m_276093_(DamageTypes.f_268631_)) {
             return false;
         }
-        if (damagesource.getDirectEntity() instanceof AbstractArrow) {
+        if (damagesource.m_7640_() instanceof AbstractArrow) {
             return false;
         }
-        if (damagesource.getDirectEntity() instanceof Player) {
+        if (damagesource.m_7640_() instanceof Player) {
             return false;
         }
-        if (damagesource.getDirectEntity() instanceof ThrownPotion || damagesource.getDirectEntity() instanceof AreaEffectCloud) {
+        if (damagesource.m_7640_() instanceof ThrownPotion || damagesource.m_7640_() instanceof AreaEffectCloud) {
             return false;
         }
-        if (damagesource.is(DamageTypes.FALL)) {
+        if (damagesource.m_276093_(DamageTypes.f_268671_)) {
             return false;
         }
-        if (damagesource.is(DamageTypes.CACTUS)) {
+        if (damagesource.m_276093_(DamageTypes.f_268585_)) {
             return false;
         }
-        if (damagesource.is(DamageTypes.GENERIC)) {
+        if (damagesource.m_276093_(DamageTypes.f_268722_)) {
             return false;
         }
-        if (damagesource.is(DamageTypes.LIGHTNING_BOLT)) {
+        if (damagesource.m_276093_(DamageTypes.f_268450_)) {
             return false;
         }
-        if (damagesource.is(DamageTypes.EXPLOSION)) {
+        if (damagesource.m_276093_(DamageTypes.f_268565_)) {
             return false;
         }
-        if (damagesource.is(DamageTypes.TRIDENT)) {
+        if (damagesource.m_276093_(DamageTypes.f_268714_)) {
             return false;
         }
-        if (damagesource.is(DamageTypes.FALLING_ANVIL)) {
+        if (damagesource.m_276093_(DamageTypes.f_268526_)) {
             return false;
         }
-        if (damagesource.is(DamageTypes.DRAGON_BREATH)) {
+        if (damagesource.m_276093_(DamageTypes.f_268482_)) {
             return false;
         }
-        if (damagesource.is(DamageTypes.WITHER)) {
+        if (damagesource.m_276093_(DamageTypes.f_268493_)) {
             return false;
         }
-        if (damagesource.is(DamageTypes.WITHER_SKULL)) {
+        if (damagesource.m_276093_(DamageTypes.f_268641_)) {
             return false;
         }
-        return super.hurt(damagesource, amount);
+        return super.m_6469_(damagesource, amount);
     }
 
-    public boolean isPushable() {
+    public boolean m_6094_() {
         return false;
     }
 
-    @Override
-    public void push(Entity entityIn) {
-    }
-protected void checkFallDamage(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    protected void m_7324_(Entity entityIn) {
     }
 
-    public void setNoGravity(boolean ignored) {
-        super.setNoGravity(true);
+    protected void m_6138_() {
     }
 
-    public void aiStep() {
-        super.aiStep();
-        this.setNoGravity(true);
+    protected void m_7840_(double y, boolean onGroundIn, BlockState state, BlockPos pos) {
+    }
+
+    public void m_20242_(boolean ignored) {
+        super.m_20242_(true);
+    }
+
+    public void m_8107_() {
+        super.m_8107_();
+        this.m_20242_(true);
     }
 
     public static void init() {
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        AttributeSupplier.Builder builder = Mob.createMobAttributes();
-        builder = builder.add(Attributes.MOVEMENT_SPEED, 0.5);
-        builder = builder.add(Attributes.MAX_HEALTH, 0.0);
-        builder = builder.add(Attributes.ARMOR, 0.0);
-        builder = builder.add(Attributes.ATTACK_DAMAGE, 0.0);
-        builder = builder.add(Attributes.FOLLOW_RANGE, 1000.0);
-        builder = builder.add(Attributes.FLYING_SPEED, 0.5);
+        AttributeSupplier.Builder builder = Mob.m_21552_();
+        builder = builder.m_22268_(Attributes.f_22279_, 0.5);
+        builder = builder.m_22268_(Attributes.f_22276_, 0.0);
+        builder = builder.m_22268_(Attributes.f_22284_, 0.0);
+        builder = builder.m_22268_(Attributes.f_22281_, 0.0);
+        builder = builder.m_22268_(Attributes.f_22277_, 1000.0);
+        builder = builder.m_22268_(Attributes.f_22280_, 0.5);
         return builder;
     }
 }
