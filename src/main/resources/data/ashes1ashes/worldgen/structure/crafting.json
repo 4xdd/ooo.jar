@@ -1,0 +1,16 @@
+{
+  "type": "ashes1ashes:template",
+  "template": "ashes1ashes:crafting",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_box",
+  "start_height": {
+    "absolute": 0
+  },
+  "biomes": [
+    "minecraft:plains",
+    "minecraft:snowy_plains",
+    "minecraft:sunflower_plains"
+  ],
+  "project_start_to_heightmap": "WORLD_SURFACE_WG"
+}

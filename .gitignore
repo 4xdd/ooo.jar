@@ -1,0 +1,30 @@
+# Gradle
+.gradle/
+build/
+out/
+bin/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.classpath
+*.project
+.settings/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Minecraft / run configs
+run/
+logs/
+crash-reports/
+saves/
+
+# Built jars (build locally)
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+
+# Staging copies
+/tmp/

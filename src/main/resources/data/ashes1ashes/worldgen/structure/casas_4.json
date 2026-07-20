@@ -1,0 +1,17 @@
+{
+  "type": "ashes1ashes:template",
+  "template": "ashes1ashes:pueblo2",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "start_height": {
+    "absolute": 0
+  },
+  "biomes": [
+    "minecraft:plains",
+    "minecraft:savanna_plateau",
+    "minecraft:snowy_plains",
+    "minecraft:sunflower_plains"
+  ],
+  "project_start_to_heightmap": "WORLD_SURFACE_WG"
+}

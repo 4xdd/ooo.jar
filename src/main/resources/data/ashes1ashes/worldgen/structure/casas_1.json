@@ -1,0 +1,12 @@
+{
+  "type": "ashes1ashes:template",
+  "template": "ashes1ashes:pueblo",
+  "spawn_overrides": {},
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "start_height": {
+    "absolute": 0
+  },
+  "biomes": "#minecraft:is_taiga",
+  "project_start_to_heightmap": "WORLD_SURFACE_WG"
+}

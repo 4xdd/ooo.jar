@@ -1,0 +1,18 @@
+{
+  "type": "ashes1ashes:template",
+  "template": "ashes1ashes:pasillos",
+  "spawn_overrides": {},
+  "step": "underground_structures",
+  "terrain_adaptation": "bury",
+  "start_height": {
+    "type": "minecraft:uniform",
+    "min_inclusive": {
+      "absolute": -48
+    },
+    "max_inclusive": {
+      "absolute": -38
+    }
+  },
+  "biomes": "#minecraft:is_forest",
+  "project_start_to_heightmap": "WORLD_SURFACE_WG"
+}
